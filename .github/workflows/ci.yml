@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            plat: linux_amd64
+            rust_target: x86_64-unknown-linux-gnu
+            zig_target: x86_64-linux-gnu
+          - os: ubuntu-24.04-arm
+            plat: linux_arm64
+            rust_target: aarch64-unknown-linux-gnu
+            zig_target: aarch64-linux-gnu
+          - os: windows-2025
+            plat: windows_amd64
+            rust_target: x86_64-pc-windows-gnu
+            zig_target: x86_64-windows-gnu
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "1"
+      CC: zig cc -target ${{ matrix.zig_target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - name: build libfrostgo.a from source
+        run: go run ./cmd/frostgo-lib -out internal/zf/lib/${{ matrix.plat }}
+      - run: go vet ./...
+      - run: test -z "$(gofmt -l .)"
+      - run: go test -count=1 ./...
+
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test
+        working-directory: internal/zf/rust
+        run: cargo test --locked
+
+  # The minimum Rust version declared in Cargo.toml (rust-version) must build and pass.
+  msrv:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85
+      - name: cargo test and release build with Rust 1.85
+        working-directory: internal/zf/rust
+        run: |
+          cargo test --locked
+          cargo build --release --locked

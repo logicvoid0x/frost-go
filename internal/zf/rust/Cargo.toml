@@ -1,0 +1,30 @@
+# C ABI shim over the Zcash Foundation FROST crates. Built from source on the
+# developer's machine as a static library (cmd/frostgo-lib, or `make lib` in a checkout)
+# and linked through cgo (internal/zf). Dependency versions are pinned exactly;
+# Cargo.lock is committed.
+[package]
+name = "frost-go-zf"
+version = "0.1.0"
+edition = "2021"
+# The highest minimum Rust version of the locked dependencies (zeroize 1.9.1; the ZF
+# crates need 1.81).
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "frostgo"
+# staticlib only: Cargo skips link-time optimization for a crate that is also an rlib,
+# and LTO is what drops the unused parts of the standard library.
+crate-type = ["staticlib"]
+
+[dependencies]
+frost-core = { version = "=3.0.0", default-features = false, features = ["internals"] }
+frost-secp256k1-tr = { version = "=3.0.0", default-features = false }
+
+[dev-dependencies]
+sha2 = { version = "0.10", default-features = false }
+
+[profile.release]
+panic = "unwind"
+codegen-units = 1
+lto = true

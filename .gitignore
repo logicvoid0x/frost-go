@@ -1,0 +1,6 @@
+/build/
+*.test
+*.out
+# Built from source by cmd/frostgo-lib (`make lib`); never committed.
+/internal/zf/lib/*/*.a
+/internal/zf/rust/target/

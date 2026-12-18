@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kdf": "argon2id",
+  "time": 3,
+  "memory_kib": 65536,
+  "threads": 4,
+  "salt": "WvvKmX6xtHFqA0RqQLxdmw==",
+  "nonce": "2eywc4L3PtKopuXU",
+  "ciphertext": "9JYjZ5i7gKBL4kWOJ6YnoPRx/LihTtBpBxpAMt7z+vRsSkTlA6yEs5KuDo5DHoiQfl1sGpu0LrhR/UI0VGRDAb1sPLjqMi38sj4aeWIOETguJGmBFIG0sNz+8IIcFBF2Kv+8r1yOkXQhqxyiZnRImO5rwrNmRoFnKloG/xP/vssx4oSXS6AB7JXdisf8+L3rnytqf2OEppR1y2sfGp3F/vlM0Sy//t4xyoQBE/SfAahZ/mNuzbYgOEet1i2qjXbGX93+h4phJ1dRIyFc4UCMnmJNIDLxxDt4DXwnYEHL+CKsBf7N+XpLLSQOZkO1ti0Mzbg="
+}
